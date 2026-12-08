@@ -1,0 +1,7 @@
+﻿{
+    "releaseNotes":  "Added Admin-protected Bill / Invoice Delete to cleanly remove duplicate or wrong bills and auto-sync Monthly Dashboard, Reports, and Customer totals.",
+    "buildNumber":  14,
+    "mandatory":  true,
+    "version":  "2.7.1",
+    "downloadUrl":  "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip"
+}

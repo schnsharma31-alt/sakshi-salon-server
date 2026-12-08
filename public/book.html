@@ -1,0 +1,246 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment - Sakshi Makeover & Unisex Salon</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f5fa; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .card { background: #fff; max-width: 500px; width: 100%; border-radius: 24px; padding: 26px; box-shadow: 0 15px 35px rgba(0,0,0,0.08); }
+    .header { text-align: center; border-bottom: 2px solid #1B1742; padding-bottom: 16px; margin-bottom: 20px; }
+    .title-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px; }
+    .mini-logo { width: 44px; height: 44px; border-radius: 50%; background: #1B1742; border: 2px solid #E5B842; display: inline-flex; align-items: center; justify-content: center; padding: 2px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 8px rgba(0,0,0,0.18); }
+    .mini-logo img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; }
+    .title { color: #1B1742; font-size: 19px; font-weight: bold; margin: 0; line-height: 1.2; text-align: left; }
+    .sub { color: #666; font-size: 11.5px; margin: 2px 0; }
+    label { font-size: 12.5px; font-weight: 600; color: #1B1742; display: block; margin-top: 14px; margin-bottom: 5px; }
+    input, select { width: 100%; padding: 11px 13px; border: 1.5px solid #dcdde5; border-radius: 12px; font-size: 13.5px; outline: none; transition: 0.2s; }
+    input:focus, select:focus { border-color: #1B1742; }
+    .search-service-input { background: #fdfdfd; margin-bottom: 8px; border: 1.5px solid #c5c7db; }
+    .service-add-row { display: flex; gap: 8px; margin-top: 4px; }
+    .btn-add { background: #1B1742; color: #fff; border: none; padding: 0 18px; border-radius: 12px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .cart-box { margin-top: 12px; background: #f8f8fc; border-radius: 14px; padding: 12px; border: 1px dashed #c8c9dc; }
+    .cart-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ebebf2; font-size: 13px; }
+    .cart-item:last-child { border-bottom: none; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-weight: bold; font-size: 15px; }
+    .btn-submit { margin-top: 22px; width: 100%; background: #1B1742; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .btn-submit:hover { background: #2a2560; }
+    .btn-wa-confirm { margin-top: 14px; width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+    .btn-wa-confirm:hover { background: #1ebd58; }
+    .success-box { display: none; text-align: center; padding: 20px 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="title-row">
+        <div class="mini-logo">
+          <img src="/public/logo.png" alt="Logo">
+        </div>
+        <div class="title">Sakshi Makeover & Unisex Salon</div>
+      </div>
+      <p class="sub">R-9, opp. bagga jewellers, Shakarpur, Laxmi Nagar, Delhi</p>
+      <p class="sub" style="font-weight:600;margin-top:4px;color:#1B1742;">Contact No: 8745869645</p>
+    </div>
+
+    <form id="bookingForm">
+      <label>Full Name *</label>
+      <input type="text" id="custName" required placeholder="Enter your full name">
+
+      <label>WhatsApp Number *</label>
+      <input type="tel" id="custPhone" required placeholder="10-digit mobile number">
+
+      <div style="display:flex;gap:10px;">
+        <div style="flex:1;">
+          <label>Appointment Date *</label>
+          <input type="date" id="custDate" required>
+        </div>
+        <div style="flex:1;">
+          <label>Preferred Time Slot *</label>
+          <select id="custTime" required>
+            <option value="10:00 AM">10:00 AM</option>
+            <option value="11:00 AM" selected>11:00 AM</option>
+            <option value="12:00 PM">12:00 PM</option>
+            <option value="01:00 PM">01:00 PM</option>
+            <option value="02:00 PM">02:00 PM</option>
+            <option value="03:00 PM">03:00 PM</option>
+            <option value="04:00 PM">04:00 PM</option>
+            <option value="05:00 PM">05:00 PM</option>
+            <option value="06:00 PM">06:00 PM</option>
+            <option value="07:00 PM">07:00 PM</option>
+            <option value="08:00 PM">08:00 PM</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Search & Select Services (Multiple Allowed) *</label>
+      <input type="text" id="serviceSearchInput" class="search-service-input" placeholder="🔍 Type to search service (e.g. hair, facial, wax, shave)..." oninput="filterServices()">
+      
+      <div class="service-add-row">
+        <select id="serviceSelector">
+          <option value="" disabled selected>Loading services...</option>
+        </select>
+        <button type="button" class="btn-add" onclick="addSelectedService()">+ Add</button>
+      </div>
+
+      <div class="cart-box" id="cartBox">
+        <div id="cartList" style="color:#777;font-size:12px;text-align:center;">No services added yet. Select and click "+ Add".</div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="submitBtn">Confirm Booking Request</button>
+    </form>
+
+    <div class="success-box" id="successBox">
+      <h3 style="color:#2e7d32;font-size:20px;margin-bottom:6px;">🎉 Booking Request Submitted!</h3>
+      <p style="color:#444;font-size:13.5px;line-height:1.5;">Aapki booking details salon software par bhej di gayi hain. Agar WhatsApp automatically open nahi hua, to niche click karein:</p>
+      
+      <a href="#" id="directWaBtn" class="btn-wa-confirm" target="_blank">
+        <span>📲 Send Details to Salon WhatsApp (8745869645)</span>
+      </a>
+
+      <button class="btn-submit" onclick="location.reload()" style="margin-top:16px;background:#666;">Book Another Slot</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('custDate').valueAsDate = new Date();
+    const cart = {};
+    let allServices = [];
+
+    async function loadDynamicServices() {
+      try {
+        const res = await fetch('/api/services');
+        allServices = await res.json();
+      } catch (e) {
+        allServices = ["Men: Haircut", "Men: Beard", "Facial: Fruit", "Threading", "Waxing", "Hair Spa", "Keratin Treatment"];
+      }
+      renderServiceDropdown(allServices);
+    }
+
+    function renderServiceDropdown(list) {
+      const sel = document.getElementById('serviceSelector');
+      if (list.length === 0) {
+        sel.innerHTML = '<option value="" disabled selected>No matching service found</option>';
+        return;
+      }
+      sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function filterServices() {
+      const q = document.getElementById('serviceSearchInput').value.toLowerCase().trim();
+      const filtered = allServices.filter(s => s.toLowerCase().includes(q));
+      renderServiceDropdown(filtered);
+    }
+
+    loadDynamicServices();
+
+    function addSelectedService() {
+      const sel = document.getElementById('serviceSelector');
+      const name = sel.value;
+      if (!name) return;
+
+      if (!cart[name]) {
+        cart[name] = 1;
+      } else {
+        cart[name] += 1;
+      }
+      renderCart();
+    }
+
+    function changeQty(name, delta) {
+      if (cart[name]) {
+        cart[name] += delta;
+        if (cart[name] <= 0) delete cart[name];
+        renderCart();
+      }
+    }
+
+    function renderCart() {
+      const cartList = document.getElementById('cartList');
+      const keys = Object.keys(cart);
+
+      if (keys.length === 0) {
+        cartList.innerHTML = '<div style="color:#777;font-size:12px;text-align:center;">No services added yet. Select and click "+ Add".</div>';
+        return;
+      }
+
+      let html = '';
+      keys.forEach(k => {
+        html += '<div class="cart-item"><div><strong>' + k + '</strong></div><div class="qty-ctrl"><button type="button" class="qty-btn" onclick="changeQty(\'' + k + '\', -1)">-</button><span style="font-weight:bold;margin:0 6px;">' + cart[k] + '</span><button type="button" class="qty-btn" onclick="changeQty(\'' + k + '\', 1)">+</button></div></div>';
+      });
+      cartList.innerHTML = html;
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const keys = Object.keys(cart);
+      if (keys.length === 0) {
+        alert('Kripya kam se kam ek service select karke "+ Add" karein!');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerText = 'Submitting Booking...';
+
+      const summaryText = keys.map(k => k + (cart[k] > 1 ? ' (x' + cart[k] + ')' : '')).join(', ');
+
+      const custName = document.getElementById('custName').value.trim();
+      const custPhone = document.getElementById('custPhone').value.trim();
+      const rawDate = document.getElementById('custDate').value; // YYYY-MM-DD
+      const custTime = document.getElementById('custTime').value;
+
+      // Convert YYYY-MM-DD to DD-MM-YYYY for server compatibility
+      let formattedDate = rawDate;
+      if (rawDate && rawDate.includes('-')) {
+        const dParts = rawDate.split('-');
+        if (dParts.length === 3 && dParts[0].length === 4) {
+          formattedDate = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+        }
+      }
+
+      const booking = {
+        name: custName,
+        fullName: custName,
+        phone: custPhone,
+        whatsappNumber: custPhone,
+        date: formattedDate,
+        appointmentDate: formattedDate,
+        time: custTime,
+        timeSlot: custTime,
+        service: summaryText,
+        services: keys,
+        stylist: 'Sakshi'
+      };
+
+      try {
+        await fetch('/api/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(booking)
+        });
+      } catch (err) {
+        console.error("Booking post error:", err);
+      }
+
+      const salonMsg = `❖ *NEW ONLINE BOOKING RECEIVED* ❖%0A%0A` +
+        `👤 *Client Name:* ${encodeURIComponent(custName)}%0A` +
+        `📱 *Client Mobile:* ${encodeURIComponent(custPhone)}%0A` +
+        `📅 *Date:* ${encodeURIComponent(formattedDate)}%0A` +
+        `⏰ *Time Slot:* ${encodeURIComponent(custTime)}%0A` +
+        `✂️ *Selected Services:*%0A${encodeURIComponent(summaryText)}%0A%0A` +
+        `📍 *Sakshi Makeover & Unisex Salon*`;
+
+      const salonWaUrl = `https://wa.me/918745869645?text=${salonMsg}`;
+
+      document.getElementById('bookingForm').style.display = 'none';
+      document.getElementById('successBox').style.display = 'block';
+      document.getElementById('directWaBtn').href = salonWaUrl;
+
+      window.open(salonWaUrl, '_blank');
+    });
+  </script>
+</body>
+</html>
