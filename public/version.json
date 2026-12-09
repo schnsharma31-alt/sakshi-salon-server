@@ -1,7 +1,7 @@
 ﻿{
-    "releaseNotes":  "Added instant WhatsApp confirmation \u0026 reminders on Appointments, persistent booking storage, and 1-click Mark Done to auto-load client \u0026 service into Billing POS and remove completed booking.",
-    "buildNumber":  16,
+    "releaseNotes":  "Added Modify / Reschedule Appointment option to change booking dates, time slots, services, or stylists anytime with instant updated WhatsApp confirmation.",
+    "buildNumber":  17,
     "mandatory":  true,
-    "version":  "2.7.3",
+    "version":  "2.7.4",
     "downloadUrl":  "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip"
 }
