@@ -1,7 +1,7 @@
 ﻿{
-    "releaseNotes":  "Added Admin-protected Bill / Invoice Delete to cleanly remove duplicate or wrong bills and auto-sync Monthly Dashboard, Reports, and Customer totals.",
-    "buildNumber":  14,
+    "releaseNotes":  "Grouped Recent Billing Activity by Invoice (1 bill = 1 combined entry) and added Click-to-Open Invoice Preview with direct PDF opener \u0026 WhatsApp resend.",
+    "buildNumber":  15,
     "mandatory":  true,
-    "version":  "2.7.1",
+    "version":  "2.7.2",
     "downloadUrl":  "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip"
 }
