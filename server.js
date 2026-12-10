@@ -13,10 +13,23 @@ app.use(express.urlencoded({ extended: true }));
 const publicDir = path.join(__dirname, 'public');
 const uploadsDir = path.join(__dirname, 'uploads');
 const bookingsFile = path.join(__dirname, 'online_bookings.json');
+const catalogFile = path.join(__dirname, 'online_catalog.json');
 
 if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir, { recursive: true });
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 if (!fs.existsSync(bookingsFile)) fs.writeFileSync(bookingsFile, '[]', 'utf8');
+if (!fs.existsSync(catalogFile)) {
+  fs.writeFileSync(catalogFile, JSON.stringify({
+    upiId: '8745869645@paytm',
+    salonName: 'Sakshi Makeover & Unisex Salon',
+    address: 'R-9, Opp. Bagga Jewellers, Shakarpur Main Market, Delhi - 110092',
+    services: [
+      { name: 'Basic Hydra Facial', rate: 1499, bookingAdvance: 300 },
+      { name: 'Any Hair Cut- Women', rate: 350, bookingAdvance: 0 },
+      { name: 'Threading', rate: 40, bookingAdvance: 0 }
+    ]
+  }, null, 2), 'utf8');
+}
 
 app.use('/downloads', express.static(publicDir));
 app.use('/uploads', express.static(uploadsDir));
@@ -48,6 +61,36 @@ app.post('/api/upload-pdf', (req, res) => {
   }
 });
 
+function readCatalog() {
+  try {
+    return JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
+  } catch (_) {
+    return { upiId: '8745869645@paytm', salonName: 'Sakshi Makeover & Unisex Salon', address: '', services: [] };
+  }
+}
+
+// POS syncs services, rates & custom bookingAdvance amounts here
+app.post('/api/sync-catalog', (req, res) => {
+  try {
+    const { upiId, salonName, address, services } = req.body;
+    const current = readCatalog();
+    const updated = {
+      upiId: (upiId || current.upiId || '8745869645@paytm').trim(),
+      salonName: (salonName || current.salonName || 'Sakshi Makeover & Unisex Salon').trim(),
+      address: (address || current.address || '').trim(),
+      services: Array.isArray(services) ? services : current.services
+    };
+    fs.writeFileSync(catalogFile, JSON.stringify(updated, null, 2), 'utf8');
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/catalog', (req, res) => {
+  res.json(readCatalog());
+});
+
 function readBookings() {
   try {
     return JSON.parse(fs.readFileSync(bookingsFile, 'utf8'));
@@ -60,12 +103,10 @@ function writeBookings(list) {
   fs.writeFileSync(bookingsFile, JSON.stringify(list, null, 2), 'utf8');
 }
 
-// GET all online bookings
 app.get('/api/bookings', (req, res) => {
   res.json(readBookings());
 });
 
-// POST new online booking with optional Free UPI Advance
 app.post('/api/bookings', (req, res) => {
   try {
     const { name, phone, date, time, service, stylist, advanceAmount, utrNumber } = req.body;
@@ -103,10 +144,13 @@ app.post('/api/bookings', (req, res) => {
   }
 });
 
-// Online Booking Portal Home Page (/) with Free Direct UPI QR Advance Payment
+// Online Booking Portal Home Page (/) with Per-Service Custom Advance & UPI QR
 app.get('/', (req, res) => {
-  const upiId = process.env.SALON_UPI_ID || '8745869645@paytm';
-  const salonName = process.env.SALON_NAME || 'Sakshi Makeover & Unisex Salon';
+  const cat = readCatalog();
+  const upiId = cat.upiId || '8745869645@paytm';
+  const salonName = cat.salonName || 'Sakshi Makeover & Unisex Salon';
+  const salonAddr = cat.address || 'R-9, Opp. Bagga Jewellers, Shakarpur Main Market, Delhi - 110092';
+  const servicesJson = JSON.stringify(cat.services || []);
 
   res.send(`<!DOCTYPE html>
 <html lang="en">
@@ -124,7 +168,8 @@ app.get('/', (req, res) => {
     label { display: block; font-size: 12px; font-weight: 600; margin: 11px 0 4px; color: #334155; }
     input, select { width: 100%; padding: 10px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 14px; box-sizing: border-box; outline: none; }
     input:focus, select:focus { border-color: #1B1742; }
-    .upi-box { margin-top: 14px; padding: 14px; border-radius: 14px; background: #F8FAFC; border: 1.5px dashed #1B1742; text-align: center; display: none; }
+    .adv-pill { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: bold; font-size: 13px; display: none; }
+    .upi-box { margin-top: 12px; padding: 14px; border-radius: 14px; background: #F8FAFC; border: 1.5px dashed #1B1742; text-align: center; display: none; }
     .upi-box img { width: 170px; height: 170px; border-radius: 10px; border: 1px solid #E2E8F0; background: #fff; padding: 6px; }
     .upi-btn { display: inline-block; margin-top: 10px; padding: 9px 16px; background: #16A34A; color: #fff; text-decoration: none; font-weight: bold; font-size: 13px; border-radius: 10px; }
     button[type="submit"] { width: 100%; margin-top: 18px; padding: 13px; background: #1B1742; color: #fff; font-weight: bold; font-size: 15px; border: none; border-radius: 12px; cursor: pointer; }
@@ -137,7 +182,7 @@ app.get('/', (req, res) => {
     <div class="header">
       <div class="badge">ONLINE APPOINTMENT BOOKING</div>
       <h1>${salonName}</h1>
-      <p class="sub">R-9, Opp. Bagga Jewellers, Shakarpur Main Market, Delhi - 110092</p>
+      <p class="sub">${salonAddr}</p>
     </div>
     <form id="bookingForm">
       <label>Full Name *</label>
@@ -162,19 +207,13 @@ app.get('/', (req, res) => {
         <option>07:00 PM</option>
       </select>
 
-      <label>Select Service *</label>
-      <input type="text" id="service" placeholder="e.g. Hydra Facial, Hair Cut, Hair Spa, Bridal Makeup" required />
+      <label>Select Service / Package *</label>
+      <select id="serviceSelect" required></select>
 
       <label>Preferred Stylist (Optional)</label>
       <input type="text" id="stylist" placeholder="Any Available" />
 
-      <label>Advance Booking Payment (Optional - Zero Fee UPI)</label>
-      <select id="advanceSelect">
-        <option value="0" selected>Pay at Salon (Rs. 0 Advance)</option>
-        <option value="200">Pay Rs. 200 Token Advance via UPI</option>
-        <option value="500">Pay Rs. 500 Token Advance via UPI</option>
-        <option value="1000">Pay Rs. 1000 Bridal/Package Advance via UPI</option>
-      </select>
+      <div class="adv-pill" id="advInfoPill"></div>
 
       <div class="upi-box" id="upiBox">
         <div style="font-weight:bold; font-size:13px; margin-bottom:6px; color:#1B1742;">Scan QR or Pay via GPay / PhonePe / Paytm</div>
@@ -193,35 +232,64 @@ app.get('/', (req, res) => {
   <script>
     const upiId = "${upiId}";
     const salonName = "${salonName}";
+    const catalogServices = ${servicesJson};
     document.getElementById('date').valueAsDate = new Date();
 
-    const advSel = document.getElementById('advanceSelect');
+    const serviceSel = document.getElementById('serviceSelect');
+    const advPill = document.getElementById('advInfoPill');
     const upiBox = document.getElementById('upiBox');
     const qrImg = document.getElementById('qrImg');
     const upiLink = document.getElementById('upiDeepLink');
     const utrInput = document.getElementById('utrNumber');
 
-    advSel.addEventListener('change', () => {
-      const amt = parseInt(advSel.value, 10) || 0;
-      if (amt > 0) {
-        const upiUri = \`upi://pay?pa=\${encodeURIComponent(upiId)}&pn=\${encodeURIComponent(salonName)}&am=\${amt}&cu=INR&tn=\${encodeURIComponent('Salon Booking Advance')}\`;
+    if (catalogServices.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = 'Salon Service';
+      opt.textContent = 'Salon Service';
+      opt.dataset.advance = '0';
+      serviceSel.appendChild(opt);
+    } else {
+      catalogServices.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.name;
+        const adv = parseInt(s.bookingAdvance || '0', 10) || 0;
+        opt.textContent = adv > 0
+          ? \`\${s.name} (Rs. \${s.rate} | Advance: Rs. \${adv})\`
+          : \`\${s.name} (Rs. \${s.rate})\`;
+        opt.dataset.advance = adv.toString();
+        serviceSel.appendChild(opt);
+      });
+    }
+
+    function updateAdvanceUI() {
+      const selectedOpt = serviceSel.options[serviceSel.selectedIndex];
+      const adv = parseInt(selectedOpt?.dataset?.advance || '0', 10) || 0;
+      if (adv > 0) {
+        advPill.style.display = 'block';
+        advPill.textContent = \`Booking Advance Required: Rs. \${adv} (Balance payable at salon)\`;
+        const upiUri = \`upi://pay?pa=\${encodeURIComponent(upiId)}&pn=\${encodeURIComponent(salonName)}&am=\${adv}&cu=INR&tn=\${encodeURIComponent('Booking Advance - ' + selectedOpt.value)}\`;
         qrImg.src = \`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=\${encodeURIComponent(upiUri)}\`;
         upiLink.href = upiUri;
-        upiLink.textContent = \`Pay Rs. \${amt} via UPI App\`;
+        upiLink.textContent = \`Pay Rs. \${adv} via UPI App\`;
         upiBox.style.display = 'block';
         utrInput.required = true;
       } else {
+        advPill.style.display = 'none';
         upiBox.style.display = 'none';
         utrInput.required = false;
         utrInput.value = '';
       }
-    });
+    }
+
+    serviceSel.addEventListener('change', updateAdvanceUI);
+    updateAdvanceUI();
 
     document.getElementById('bookingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const amt = parseInt(advSel.value, 10) || 0;
+      const selectedOpt = serviceSel.options[serviceSel.selectedIndex];
+      const amt = parseInt(selectedOpt?.dataset?.advance || '0', 10) || 0;
       if (amt > 0 && utrInput.value.trim().length < 6) {
-        alert('Please complete UPI payment and enter valid UTR / Transaction ID.');
+        alert('Please complete UPI advance payment and enter valid UTR / Transaction ID.');
         return;
       }
 
@@ -237,7 +305,7 @@ app.get('/', (req, res) => {
             phone: document.getElementById('phone').value,
             date: document.getElementById('date').value,
             time: document.getElementById('time').value,
-            service: document.getElementById('service').value,
+            service: serviceSel.value,
             stylist: document.getElementById('stylist').value || 'Any Available',
             advanceAmount: amt,
             utrNumber: utrInput.value.trim()
@@ -246,7 +314,7 @@ app.get('/', (req, res) => {
         if (res.ok) {
           document.getElementById('bookingForm').reset();
           document.getElementById('date').valueAsDate = new Date();
-          upiBox.style.display = 'none';
+          updateAdvanceUI();
           document.getElementById('successMsg').style.display = 'block';
         } else {
           alert('Booking failed. Please try again.');
