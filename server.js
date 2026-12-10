@@ -69,7 +69,6 @@ function readCatalog() {
   }
 }
 
-// POS syncs services, rates & custom bookingAdvance amounts here
 app.post('/api/sync-catalog', (req, res) => {
   try {
     const { upiId, salonName, address, services } = req.body;
@@ -144,7 +143,7 @@ app.post('/api/bookings', (req, res) => {
   }
 });
 
-// Online Booking Portal Home Page (/) with Per-Service Custom Advance & UPI QR
+// Online Booking Portal Home Page (/) with Searchable Multi-Service Picker & UPI QR Advance
 app.get('/', (req, res) => {
   const cat = readCatalog();
   const upiId = cat.upiId || '8745869645@paytm';
@@ -160,7 +159,7 @@ app.get('/', (req, res) => {
   <title>${salonName} - Online Booking</title>
   <style>
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1B1742, #2C2858); margin: 0; padding: 18px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1B1742; }
-    .card { background: #fff; width: 100%; max-width: 450px; border-radius: 22px; padding: 26px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+    .card { background: #fff; width: 100%; max-width: 470px; border-radius: 22px; padding: 26px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
     .header { text-align: center; margin-bottom: 18px; }
     .badge { display: inline-block; background: #1B1742; color: #E5B842; font-weight: bold; font-size: 11px; padding: 5px 12px; border-radius: 20px; letter-spacing: 0.8px; margin-bottom: 8px; }
     h1 { margin: 4px 0; font-size: 20px; color: #1B1742; }
@@ -168,7 +167,21 @@ app.get('/', (req, res) => {
     label { display: block; font-size: 12px; font-weight: 600; margin: 11px 0 4px; color: #334155; }
     input, select { width: 100%; padding: 10px 12px; border: 1.5px solid #CBD5E1; border-radius: 10px; font-size: 14px; box-sizing: border-box; outline: none; }
     input:focus, select:focus { border-color: #1B1742; }
-    .adv-pill { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: bold; font-size: 13px; display: none; }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; background: #1B1742; color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 20px; }
+    .chip span.rm { cursor: pointer; background: rgba(255,255,255,0.2); border-radius: 50%; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+    .srv-list { max-height: 185px; overflow-y: auto; border: 1.5px solid #CBD5E1; border-radius: 10px; margin-top: 6px; background: #F8FAFC; }
+    .srv-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid #E2E8F0; cursor: pointer; font-size: 13px; }
+    .srv-item:last-child { border-bottom: none; }
+    .srv-item:hover { background: #EEF2FF; }
+    .srv-item.selected { background: #E0E7FF; font-weight: 600; }
+    .srv-left { display: flex; align-items: center; gap: 9px; }
+    .srv-left input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #1B1742; cursor: pointer; }
+    .srv-meta { text-align: right; font-size: 12px; }
+    .srv-rate { font-weight: bold; color: #166534; }
+    .srv-adv { font-size: 10.5px; color: #B45309; font-weight: 600; }
+    .summary-bar { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #F1F5F9; border: 1px solid #CBD5E1; display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
+    .adv-pill { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; font-weight: bold; font-size: 13px; display: none; }
     .upi-box { margin-top: 12px; padding: 14px; border-radius: 14px; background: #F8FAFC; border: 1.5px dashed #1B1742; text-align: center; display: none; }
     .upi-box img { width: 170px; height: 170px; border-radius: 10px; border: 1px solid #E2E8F0; background: #fff; padding: 6px; }
     .upi-btn { display: inline-block; margin-top: 10px; padding: 9px 16px; background: #16A34A; color: #fff; text-decoration: none; font-weight: bold; font-size: 13px; border-radius: 10px; }
@@ -207,8 +220,15 @@ app.get('/', (req, res) => {
         <option>07:00 PM</option>
       </select>
 
-      <label>Select Service / Package *</label>
-      <select id="serviceSelect" required></select>
+      <label>Search & Select Services / Packages (1 or Multiple) *</label>
+      <input type="text" id="serviceSearch" placeholder="🔍 Type to search service (e.g. Facial, Hair Cut, Bridal)..." />
+      <div class="chips-wrap" id="selectedChips"></div>
+      <div class="srv-list" id="serviceList"></div>
+
+      <div class="summary-bar" id="summaryBar">
+        <span id="selCountText">Selected: 0 Services</span>
+        <span id="selTotalText">Total: Rs. 0</span>
+      </div>
 
       <label>Preferred Stylist (Optional)</label>
       <input type="text" id="stylist" placeholder="Any Available" />
@@ -235,42 +255,54 @@ app.get('/', (req, res) => {
     const catalogServices = ${servicesJson};
     document.getElementById('date').valueAsDate = new Date();
 
-    const serviceSel = document.getElementById('serviceSelect');
+    const searchInput = document.getElementById('serviceSearch');
+    const listDiv = document.getElementById('serviceList');
+    const chipsDiv = document.getElementById('selectedChips');
+    const selCountText = document.getElementById('selCountText');
+    const selTotalText = document.getElementById('selTotalText');
     const advPill = document.getElementById('advInfoPill');
     const upiBox = document.getElementById('upiBox');
     const qrImg = document.getElementById('qrImg');
     const upiLink = document.getElementById('upiDeepLink');
     const utrInput = document.getElementById('utrNumber');
 
-    if (catalogServices.length === 0) {
-      const opt = document.createElement('option');
-      opt.value = 'Salon Service';
-      opt.textContent = 'Salon Service';
-      opt.dataset.advance = '0';
-      serviceSel.appendChild(opt);
-    } else {
-      catalogServices.forEach((s) => {
-        const opt = document.createElement('option');
-        opt.value = s.name;
-        const adv = parseInt(s.bookingAdvance || '0', 10) || 0;
-        opt.textContent = adv > 0
-          ? \`\${s.name} (Rs. \${s.rate} | Advance: Rs. \${adv})\`
-          : \`\${s.name} (Rs. \${s.rate})\`;
-        opt.dataset.advance = adv.toString();
-        serviceSel.appendChild(opt);
-      });
+    const selectedNames = new Set();
+
+    function getSelectedItems() {
+      return catalogServices.filter(s => selectedNames.has(s.name));
     }
 
-    function updateAdvanceUI() {
-      const selectedOpt = serviceSel.options[serviceSel.selectedIndex];
-      const adv = parseInt(selectedOpt?.dataset?.advance || '0', 10) || 0;
-      if (adv > 0) {
+    function renderChipsAndTotals() {
+      const items = getSelectedItems();
+      chipsDiv.innerHTML = '';
+      let totalRate = 0;
+      let totalAdv = 0;
+
+      items.forEach(item => {
+        totalRate += parseInt(item.rate || '0', 10) || 0;
+        totalAdv += parseInt(item.bookingAdvance || '0', 10) || 0;
+
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.innerHTML = \`<span>\${item.name}</span><span class="rm" title="Remove">×</span>\`;
+        chip.querySelector('.rm').addEventListener('click', () => {
+          selectedNames.delete(item.name);
+          renderServiceList();
+          renderChipsAndTotals();
+        });
+        chipsDiv.appendChild(chip);
+      });
+
+      selCountText.textContent = \`Selected: \${items.length} Service\${items.length === 1 ? '' : 's'}\`;
+      selTotalText.textContent = \`Est. Total: Rs. \${totalRate}\`;
+
+      if (totalAdv > 0) {
         advPill.style.display = 'block';
-        advPill.textContent = \`Booking Advance Required: Rs. \${adv} (Balance payable at salon)\`;
-        const upiUri = \`upi://pay?pa=\${encodeURIComponent(upiId)}&pn=\${encodeURIComponent(salonName)}&am=\${adv}&cu=INR&tn=\${encodeURIComponent('Booking Advance - ' + selectedOpt.value)}\`;
+        advPill.textContent = \`Total Booking Advance Required: Rs. \${totalAdv} (Balance Rs. \${Math.max(0, totalRate - totalAdv)} at salon)\`;
+        const upiUri = \`upi://pay?pa=\${encodeURIComponent(upiId)}&pn=\${encodeURIComponent(salonName)}&am=\${totalAdv}&cu=INR&tn=\${encodeURIComponent('Salon Booking Advance')}\`;
         qrImg.src = \`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=\${encodeURIComponent(upiUri)}\`;
         upiLink.href = upiUri;
-        upiLink.textContent = \`Pay Rs. \${adv} via UPI App\`;
+        upiLink.textContent = \`Pay Rs. \${totalAdv} via UPI App\`;
         upiBox.style.display = 'block';
         utrInput.required = true;
       } else {
@@ -281,14 +313,58 @@ app.get('/', (req, res) => {
       }
     }
 
-    serviceSel.addEventListener('change', updateAdvanceUI);
-    updateAdvanceUI();
+    function renderServiceList() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = catalogServices.filter(s => s.name.toLowerCase().includes(q));
+      listDiv.innerHTML = '';
+
+      if (filtered.length === 0) {
+        listDiv.innerHTML = '<div style="padding:12px; text-align:center; color:#64748B; font-size:13px;">No matching service found</div>';
+        return;
+      }
+
+      filtered.forEach(s => {
+        const isSel = selectedNames.has(s.name);
+        const adv = parseInt(s.bookingAdvance || '0', 10) || 0;
+        const row = document.createElement('div');
+        row.className = 'srv-item' + (isSel ? ' selected' : '');
+        row.innerHTML = \`
+          <div class="srv-left">
+            <input type="checkbox" \${isSel ? 'checked' : ''} />
+            <span>\${s.name}</span>
+          </div>
+          <div class="srv-meta">
+            <div class="srv-rate">Rs. \${s.rate}</div>
+            \${adv > 0 ? \`<div class="srv-adv">Adv: Rs. \${adv}</div>\` : ''}
+          </div>
+        \`;
+        row.addEventListener('click', (e) => {
+          if (selectedNames.has(s.name)) {
+            selectedNames.delete(s.name);
+          } else {
+            selectedNames.add(s.name);
+          }
+          renderServiceList();
+          renderChipsAndTotals();
+        });
+        listDiv.appendChild(row);
+      });
+    }
+
+    searchInput.addEventListener('input', renderServiceList);
+    renderServiceList();
+    renderChipsAndTotals();
 
     document.getElementById('bookingForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const selectedOpt = serviceSel.options[serviceSel.selectedIndex];
-      const amt = parseInt(selectedOpt?.dataset?.advance || '0', 10) || 0;
-      if (amt > 0 && utrInput.value.trim().length < 6) {
+      const items = getSelectedItems();
+      if (items.length === 0) {
+        alert('Please select at least 1 service or package.');
+        return;
+      }
+
+      const totalAdv = items.reduce((sum, item) => sum + (parseInt(item.bookingAdvance || '0', 10) || 0), 0);
+      if (totalAdv > 0 && utrInput.value.trim().length < 6) {
         alert('Please complete UPI advance payment and enter valid UTR / Transaction ID.');
         return;
       }
@@ -305,16 +381,18 @@ app.get('/', (req, res) => {
             phone: document.getElementById('phone').value,
             date: document.getElementById('date').value,
             time: document.getElementById('time').value,
-            service: serviceSel.value,
+            service: items.map(i => i.name).join(', '),
             stylist: document.getElementById('stylist').value || 'Any Available',
-            advanceAmount: amt,
+            advanceAmount: totalAdv,
             utrNumber: utrInput.value.trim()
           })
         });
         if (res.ok) {
           document.getElementById('bookingForm').reset();
           document.getElementById('date').valueAsDate = new Date();
-          updateAdvanceUI();
+          selectedNames.clear();
+          renderServiceList();
+          renderChipsAndTotals();
           document.getElementById('successMsg').style.display = 'block';
         } else {
           alert('Booking failed. Please try again.');
