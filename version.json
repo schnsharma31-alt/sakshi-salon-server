@@ -1,7 +1,7 @@
 ﻿{
-    "releaseNotes":  "Added searchable multi-service and package selection in POS appointments and online booking, custom per-service and package booking advance setup, 1-click online catalog sync, multi-service Mark Done cart auto-fill, invoice-grouped billing, and clickable PDF bill preview.",
-    "buildNumber":  18,
+    "releaseNotes":  "Added searchable multi-service and combo package catalog picker inside Book New Appointment dialog with auto booking advance calculation.",
+    "buildNumber":  19,
     "mandatory":  true,
-    "version":  "2.7.5",
+    "version":  "2.7.6",
     "downloadUrl":  "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip"
 }
