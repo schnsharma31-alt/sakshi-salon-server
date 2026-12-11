@@ -1,7 +1,7 @@
 ﻿{
-    "releaseNotes":  "Added searchable multi-service and combo package catalog picker inside Book New Appointment dialog with auto booking advance calculation.",
-    "buildNumber":  19,
+    "releaseNotes":  "Fixed searchable multi-service and combo package catalog picker inside + Book Appointment dialog.",
+    "buildNumber":  20,
     "mandatory":  true,
-    "version":  "2.7.6",
+    "version":  "2.7.7",
     "downloadUrl":  "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip"
 }
