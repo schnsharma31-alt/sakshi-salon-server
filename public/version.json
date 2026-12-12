@@ -1,7 +1,7 @@
 ﻿{
-    "releaseNotes":  "Fixed searchable multi-service and combo package catalog picker inside + Book Appointment dialog.",
-    "buildNumber":  20,
+    "releaseNotes":  "Added 5-option Smart Booking Alert Center (Windows Toast + Bell Sound, 1-Day Advance Alert, Same-Day 2-Hour Countdown, 3-Day Bridal/VIP Alert, Remind All \u0026 Owner Summary), Dashboard Quick Actions, End-of-Day Cash/UPI Closing Register, Compact Low Stock Bar, and Clean Pending Due Display.",
+    "buildNumber":  21,
     "mandatory":  true,
-    "version":  "2.7.7",
+    "version":  "2.7.8",
     "downloadUrl":  "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip"
 }
