@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.9",
+  "version": "2.7.10",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Added Limited-Period Offers Manager with auto expiry, permanent offers_data.json storage, Billing POS Active Offer dropdown, Service-Specific Offer Pricing, and fixed Cart scrollbar overlap."
+  "releaseNotes": "Added multi-service support in Offers Manager (comma-separated service names with auto offer pricing in Billing POS)."
 }
