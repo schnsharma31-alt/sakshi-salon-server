@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.17",
+  "version": "2.7.18",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Multi-Offer Auto-Apply in Billing POS (multiple offers and repeated offer services now stack in a single bill), auto-reset on item removal, fixed offers_data.json path, and offerPrice fallback support."
+  "releaseNotes": "Added Offers Manager Edit (pencil) icon, Daily Auto Backup, Today Reminders 30+ Days Inactive Follow-up with WhatsApp button, and 45s updater timeout."
 }
