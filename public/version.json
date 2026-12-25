@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.19",
+  "version": "2.7.20",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Added global keyboard shortcuts (F1: Dashboard, F2: Billing POS, F3: Appointments, F4: Customers) and cleaned up legacy backup files in lib/."
+  "releaseNotes": "Added WhatsApp Festival Campaign Sender (bulk broadcast with filters & sent tracker) and Before/After Photo Gallery."
 }
