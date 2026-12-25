@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.15",
+  "version": "2.7.16",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Fixed single service price display in Billing POS so combo offer prices do not override individual service rates (like Beard)."
+  "releaseNotes": "Fixed Add-to-Cart price so individual services like Beard always add at their actual catalog rate (Rs. 80) instead of combo offer price."
 }
