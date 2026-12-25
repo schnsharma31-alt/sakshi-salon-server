@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.14",
+  "version": "2.7.15",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Added Auto-Apply Offer: active combo offers now automatically apply as soon as matching services are added to the Billing POS cart."
+  "releaseNotes": "Fixed single service price display in Billing POS so combo offer prices do not override individual service rates (like Beard)."
 }
