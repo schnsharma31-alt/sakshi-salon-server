@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.13",
+  "version": "2.7.14",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Fixed offers_data.json path to F:\\sakshi_salon_pos\\offers_data.json so saved offers always load regardless of where the app is launched from."
+  "releaseNotes": "Added Auto-Apply Offer: active combo offers now automatically apply as soon as matching services are added to the Billing POS cart."
 }
