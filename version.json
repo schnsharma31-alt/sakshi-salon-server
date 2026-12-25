@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.10",
+  "version": "2.7.11",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Added multi-service support in Offers Manager (comma-separated service names with auto offer pricing in Billing POS)."
+  "releaseNotes": "Fixed Add Offer button so freebie/combo offers (like Free Head Wash with Hair Cut) can be added without requiring a discount value or offer price."
 }
