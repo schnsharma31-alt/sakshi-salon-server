@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.11",
+  "version": "2.7.12",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Fixed Add Offer button so freebie/combo offers (like Free Head Wash with Hair Cut) can be added without requiring a discount value or offer price."
+  "releaseNotes": "Added Delete Offer (trash icon) button in Limited-Period Offers Manager to permanently remove stopped or mistakenly added offers."
 }
