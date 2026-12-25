@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.18",
+  "version": "2.7.19",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Added Offers Manager Edit (pencil) icon, Daily Auto Backup, Today Reminders 30+ Days Inactive Follow-up with WhatsApp button, and 45s updater timeout."
+  "releaseNotes": "Added global keyboard shortcuts (F1: Dashboard, F2: Billing POS, F3: Appointments, F4: Customers) and cleaned up legacy backup files in lib/."
 }
