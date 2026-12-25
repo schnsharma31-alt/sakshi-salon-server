@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.16",
+  "version": "2.7.17",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Fixed Add-to-Cart price so individual services like Beard always add at their actual catalog rate (Rs. 80) instead of combo offer price."
+  "releaseNotes": "Multi-Offer Auto-Apply in Billing POS (multiple offers and repeated offer services now stack in a single bill), auto-reset on item removal, fixed offers_data.json path, and offerPrice fallback support."
 }
