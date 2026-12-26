@@ -1,5 +1,5 @@
 ﻿{
-  "version": "2.7.20",
+  "version": "2.7.21",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Added WhatsApp Festival Campaign Sender (bulk broadcast with filters & sent tracker) and Before/After Photo Gallery."
+  "releaseNotes": "Updated Before/After Photo Gallery to clean side-by-side Before | After layout."
 }

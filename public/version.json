@@ -1,4 +1,5 @@
 ﻿{
   "version": "2.7.21",
-  "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip"
+  "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
+  "releaseNotes": "Updated Before/After Photo Gallery to clean side-by-side Before | After layout."
 }
