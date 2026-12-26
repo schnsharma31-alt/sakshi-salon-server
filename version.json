@@ -1,5 +1,5 @@
 {
-  "version": "2.7.22",
+  "version": "2.7.23",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Side-by-side Before/After Photo Gallery layout update."
+  "releaseNotes": "Multi-pair side-by-side Before/After Photo Gallery with Add, Change, and Delete options."
 }
