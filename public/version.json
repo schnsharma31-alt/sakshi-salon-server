@@ -1,5 +1,5 @@
 {
-  "version": "2.7.23",
+  "version": "2.7.24",
   "downloadUrl": "https://sakshi-salon-server.onrender.com/downloads/update_windows.zip",
-  "releaseNotes": "Multi-pair side-by-side Before/After Photo Gallery with Add, Change, and Delete options."
+  "releaseNotes": "Upgraded Gallery (Tags, Filter, Zoom, Collage+Logo), Inventory Expiry/Batch model, and Auto-Backup with Google Drive sync."
 }
